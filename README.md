@@ -53,5 +53,4 @@ How to read this honestly:
 - The prompt phrase "the notes do not give a complete list" sometimes appears in answers where it does not fit.
 - The test set is small (46 questions) and measures retrieval only.
 
-## Next steps
-Reranking (re-sort the top 20 with a stronger model), OCR for image-only slides, and per-lecture summaries for broad questions.
+Refusal spot check (4 questions, read by hand): with hybrid search, 3 clean passes and 1 weak pass (transpose: unrelated slide cited). With reranking, all 4 passed (3 clean refusals or corrections, and one correct answer that corrected a wrong idea). One phrase from the prompt, "the notes do not give a complete list", still appears in places where it does not fit. This is a small check, not a measurement.

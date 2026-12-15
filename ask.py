@@ -2,14 +2,14 @@ import os
 
 from google import genai
 from dotenv import load_dotenv
-from hybrid import hybrid_search, chunk_info
+from hybrid import rerank_search, chunk_info
 
 load_dotenv(override=True)
 gemini = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 
 def ask(question):
-    chunk_ids = hybrid_search(question, n=20)
+    chunk_ids = rerank_search(question, n=20)
 
     sources = []
     context = ""

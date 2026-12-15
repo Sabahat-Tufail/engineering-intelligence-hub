@@ -156,7 +156,7 @@ tests = [
         [("Lecture07.pdf", 21)],
     ),
 ]
-from hybrid import semantic_search, hybrid_search, chunk_info
+from hybrid import semantic_search, hybrid_search, rerank_search, chunk_info
 
 
 def evaluate(search_fn):
@@ -178,15 +178,29 @@ def summary(ranks):
     return top5, score
 
 
+def show_changes(title, old, new):
+    print(f"\n{title}")
+    better = worse = 0
+    for question, _ in tests:
+        if old[question] != new[question]:
+            print(f"  {old[question]} -> {new[question]} | {question}")
+            o = old[question] if old[question] is not None else 999
+            n = new[question] if new[question] is not None else 999
+            if n < o:
+                better += 1
+            else:
+                worse += 1
+    print(f"  improved: {better} | got worse: {worse}")
+
+
 sem = evaluate(semantic_search)
 hyb = evaluate(hybrid_search)
+rer = evaluate(rerank_search)
 
 print()
-for name, ranks in [("semantic", sem), ("hybrid", hyb)]:
+for name, ranks in [("semantic", sem), ("hybrid", hyb), ("rerank", rer)]:
     top5, score = summary(ranks)
     print(f"{name:9} | top 5: {top5}/{len(tests)} | average rank score: {score:.2f}")
 
-print("\nQuestions where the rank changed (semantic -> hybrid):")
-for question, _ in tests:
-    if sem[question] != hyb[question]:
-        print(f"  {sem[question]} -> {hyb[question]} | {question}")
+show_changes("Rank changed (semantic -> hybrid):", sem, hyb)
+show_changes("Rank changed (hybrid -> hybrid + rerank):", hyb, rer)

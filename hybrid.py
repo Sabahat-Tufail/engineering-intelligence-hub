@@ -45,3 +45,16 @@ def chunk_info(chunk_id):
         "page": metas[i]["page"],
         "text": texts[i],
     }
+
+
+from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+_reranker = TextCrossEncoder(model_name="Xenova/ms-marco-MiniLM-L-6-v2")
+
+
+def rerank_search(question, n=10, pool=20):
+    candidate_ids = hybrid_search(question, n=pool)
+    texts = [chunk_info(cid)["text"] for cid in candidate_ids]
+    scores = list(_reranker.rerank(question, texts))
+    ranked = sorted(zip(candidate_ids, scores), key=lambda pair: pair[1], reverse=True)
+    return [cid for cid, score in ranked[:n]]
