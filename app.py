@@ -15,7 +15,5 @@ if question:
 
     with st.expander("Show the retrieved chunks"):
         for s in sources:
-            st.markdown(
-                f"**{s['source']}, page {s['page']}** (distance {s['distance']:.2f})"
-            )
+            st.markdown(f"**{s['source']}, page {s['page']}**")
             st.text(s["text"][:300])

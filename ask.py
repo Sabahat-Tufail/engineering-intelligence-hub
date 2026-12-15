@@ -1,33 +1,22 @@
 import os
-import chromadb
+
 from google import genai
 from dotenv import load_dotenv
+from hybrid import hybrid_search, chunk_info
 
 load_dotenv(override=True)
 gemini = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-client = chromadb.PersistentClient(path="chroma_db")
-collection = client.get_or_create_collection("notes")
-
 
 def ask(question):
-    results = collection.query(query_texts=[question], n_results=20)
-    texts = results["documents"][0]
-    metas = results["metadatas"][0]
-    distances = results["distances"][0]
+    chunk_ids = hybrid_search(question, n=20)
 
     sources = []
     context = ""
-    for text, meta, dist in zip(texts, metas, distances):
-        sources.append(
-            {
-                "source": meta["source"],
-                "page": meta["page"],
-                "distance": dist,
-                "text": text,
-            }
-        )
-        context += f"[{meta['source']}, page {meta['page']}]\n{text}\n\n"
+    for chunk_id in chunk_ids:
+        info = chunk_info(chunk_id)
+        sources.append(info)
+        context += f"[{info['source']}, page {info['page']}]\n{info['text']}\n\n"
 
     prompt = f"""Answer the question using ONLY the notes below.
 If the notes only partly answer it, give what they support and say what is missing.
